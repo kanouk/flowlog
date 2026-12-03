@@ -124,7 +124,7 @@ app.use('*', async (c, next) => {
         return next();
     if (c.req.path === '/api/session')
         return c.json({ user: null });
-    if (c.req.path.startsWith('/assets/') || ['/', '/auth', '/favicon.ico', '/favicon.png'].includes(c.req.path))
+    if (c.req.path.startsWith('/assets/') || ['/', '/auth', '/favicon.ico', '/favicon.png', '/favicon.svg', '/apple-touch-icon.png', '/logo.png'].includes(c.req.path))
         return c.env.ASSETS.fetch(c.req.raw);
     if(c.req.path==='/mcp'||c.req.path.startsWith('/mcp/'))return mcpHandler(c.env,null,c.executionCtx)(c.req.raw);
     if(machinePath(c.req.path)&&c.req.path.startsWith('/api/'))return restHandler(c.env,null,c.executionCtx)(c.req.raw);
