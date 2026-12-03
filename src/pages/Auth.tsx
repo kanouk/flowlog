@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import logoImage from '@/assets/logo.png';
+import { Logo } from '@/components/common/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -92,7 +92,7 @@ export default function Auth() {
             onClick={() => navigate('/')}
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <img src={logoImage} alt="FlowLog" decoding="async" className="h-7 w-7" />
+            <Logo className="h-7 w-7" title="FlowLog" />
             <h1 className="text-2xl font-semibold text-gradient">FlowLog</h1>
           </button>
         </div>

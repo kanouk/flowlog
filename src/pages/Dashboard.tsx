@@ -17,7 +17,7 @@ import { getTodayKey } from '@/lib/dateUtils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { DayBoundaryProvider, useDayBoundary } from '@/contexts/DayBoundaryContext';
 import { diaryHasPhotos } from '@/lib/diaryParser';
-import logoImage from '@/assets/logo.png';
+import { Logo } from '@/components/common/Logo';
 
 type DashboardTab = 'flow' | 'journal' | 'tasks' | 'schedule' | 'memos' | 'readLater';
 
@@ -152,7 +152,7 @@ function DashboardContent() {
             className="flex h-14 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="FlowLog 今日の入力へ"
           >
-            <img src={logoImage} alt="" decoding="async" className="h-7 w-7" />
+            <Logo className="h-7 w-7" />
             <span className="text-lg font-bold text-foreground hidden sm:block">FlowLog</span>
           </button>
 

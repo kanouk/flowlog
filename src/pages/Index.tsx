@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, PenLine, Sparkles, Layers, History, CalendarDays, FileText, CheckSquare, Bookmark } from 'lucide-react';
 import { AppSplash } from '@/components/common/AppSplash';
-import logoImage from '@/assets/logo.png';
+import { Logo } from '@/components/common/Logo';
 
 const Index = () => {
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ const Index = () => {
       {/* Header */}
       <header className="p-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src={logoImage} alt="FlowLog" decoding="async" className="h-7 w-7" />
+          <Logo className="h-7 w-7" title="FlowLog" />
           <h1 className="text-2xl font-semibold text-gradient">FlowLog</h1>
         </div>
         <Button 
