@@ -1,4 +1,4 @@
-import logoImage from '@/assets/logo.png';
+import { Logo } from '@/components/common/Logo';
 
 interface AppSplashProps {
   fullScreenClassName?: string;
@@ -9,7 +9,7 @@ export function AppSplash({
 }: AppSplashProps) {
   return (
     <div className={`${fullScreenClassName} flex items-center justify-center`}>
-      <img src={logoImage} alt="FlowLog" decoding="async" className="h-10 w-10 animate-pulse-soft" />
+      <Logo className="h-10 w-10 animate-pulse-soft" title="FlowLog" />
     </div>
   );
 }
