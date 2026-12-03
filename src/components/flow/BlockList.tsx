@@ -268,9 +268,9 @@ export function BlockList({
                     id={`block-${block.id}`}
                     className={`border-b border-border py-3.5 ${isTemporary ? 'opacity-60' : ''}`}
                   >
-                    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-start">
-                      {/* 時刻（左の軸）と並び替えハンドル */}
-                      <div className="flex flex-col items-start">
+                    <div className="grid grid-cols-[5.25rem_minmax(0,1fr)_auto] items-start">
+                      {/* 時刻（左の軸）と並び替えハンドル。いちばん長い「時刻未確認」でも本文との間が空くよう、右に余白を取る */}
+                      <div className="flex flex-col items-start pr-3">
                         {canAskTiming ? (
                           <Popover open={timingBlock === block.id} onOpenChange={open => setTimingBlock(open ? block.id : null)}>
                             <PopoverTrigger asChild>
