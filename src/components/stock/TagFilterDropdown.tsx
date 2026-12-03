@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { BlockTag, TAGS, TAG_CONFIG } from '@/lib/categoryUtils';
-import { CustomTag, TAG_COLORS } from '@/hooks/useCustomTags';
+import type { CustomTag } from '@/hooks/useCustomTags';
 import { cn } from '@/lib/utils';
 import { getIconComponent } from '@/lib/iconUtils';
 
@@ -37,8 +37,6 @@ export function TagFilterDropdown({
       return {
         icon: Tag,
         label: '全タグ',
-        colorClass: 'text-muted-foreground',
-        bgClass: '',
       };
     }
     
@@ -47,29 +45,21 @@ export function TagFilterDropdown({
       return {
         icon: config.icon,
         label: config.label,
-        colorClass: config.color,
-        bgClass: config.bgColor,
       };
     }
     
     // Custom tag
     const customTag = customTags.find(t => t.id === value);
     if (customTag) {
-      const colorConfig = TAG_COLORS[customTag.color as keyof typeof TAG_COLORS];
-      const IconComponent = getIconComponent(customTag.icon);
       return {
-        icon: IconComponent,
+        icon: getIconComponent(customTag.icon),
         label: customTag.name,
-        colorClass: colorConfig?.text || 'text-foreground',
-        bgClass: colorConfig?.bg || '',
       };
     }
     
     return {
       icon: Tag,
       label: '全タグ',
-      colorClass: 'text-muted-foreground',
-      bgClass: '',
     };
   };
 
@@ -82,11 +72,12 @@ export function TagFilterDropdown({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
+          aria-label={`タグ: ${display.label}`}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-            isFiltering 
-              ? `${display.bgClass} ${display.colorClass} border-current/20` 
-              : "border-border bg-background hover:bg-muted",
+            "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            isFiltering
+              ? "border-primary bg-primary/5 font-bold text-primary"
+              : "border-border bg-background text-foreground hover:bg-muted",
             className
           )}
         >
@@ -117,7 +108,7 @@ export function TagFilterDropdown({
               onClick={() => onChange(t)}
               className={cn(value === t ? 'bg-muted' : '')}
             >
-              <Icon className={cn("h-4 w-4 mr-2", config.color)} />
+              <Icon className="h-4 w-4 mr-2 text-muted-foreground" />
               {config.label}
             </DropdownMenuItem>
           );
@@ -134,7 +125,6 @@ export function TagFilterDropdown({
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-44">
                 {customTags.map((tag) => {
-                  const colorConfig = TAG_COLORS[tag.color as keyof typeof TAG_COLORS];
                   const IconComponent = getIconComponent(tag.icon);
                   return (
                     <DropdownMenuItem
@@ -142,7 +132,7 @@ export function TagFilterDropdown({
                       onClick={() => onChange(tag.id)}
                       className={cn(value === tag.id ? 'bg-muted' : '')}
                     >
-                      <IconComponent className={cn("h-4 w-4 mr-2", colorConfig?.text)} />
+                      <IconComponent className="h-4 w-4 mr-2 text-muted-foreground" />
                       {tag.name}
                     </DropdownMenuItem>
                   );

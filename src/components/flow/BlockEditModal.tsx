@@ -455,7 +455,6 @@ export function BlockEditModal({
     }
   };
   
-  const currentConfig = CATEGORY_CONFIG[category];
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -479,13 +478,9 @@ export function BlockEditModal({
                   appearance="pill"
                   size="pill"
                   selected={isSelected}
-                  className={`text-sm font-medium ${
-                    isSelected 
-                      ? `${config.bgColor} ${config.color} ring-2 ring-offset-1 ring-current`
-                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                  }`}
+                  className={`min-h-9 text-sm ${isSelected ? `${config.bgColor} ${config.color} ${config.borderColor}` : ''}`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className={`h-3.5 w-3.5 ${config.color}`} />
                   {config.label}
                 </SelectableControl>
               );
@@ -501,7 +496,7 @@ export function BlockEditModal({
               />
               
               {/* 期限設定 */}
-              <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800 space-y-2">
+              <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-foreground">期限</span>
                   {dueDate && (
@@ -772,7 +767,7 @@ export function BlockEditModal({
           
           {/* Schedule category - special date/time UI */}
           {category === 'schedule' && (
-            <div className="p-4 bg-cyan-50 dark:bg-cyan-900/20 rounded-lg border border-cyan-200 dark:border-cyan-800 space-y-3">
+            <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-4">
               {/* 終日チェックボックス */}
               <div className="flex items-center gap-2">
                 <Checkbox 
@@ -923,7 +918,7 @@ export function BlockEditModal({
               size="sm"
               onClick={handleSave}
               disabled={isSaving}
-              className={currentConfig.buttonColor}
+              className="font-bold"
             >
               {isSaving ? '保存中...' : '保存'}
             </Button>

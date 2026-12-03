@@ -1,5 +1,5 @@
 import { useState, useRef, KeyboardEvent, useEffect, useCallback } from 'react';
-import { ArrowLeft, ArrowRight, Camera, ChevronDown, ChevronUp, ImagePlus, Loader2, Send, X } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronDown, ChevronUp, ImagePlus, Loader2, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
@@ -639,7 +639,6 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
     handleImageSelect(e);
   };
 
-  const currentConfig = CATEGORY_CONFIG[category];
   const allTagIds = [...TAGS, ...customTags.map((customTag) => customTag.id)];
   const visibleTopTagIds = topTagIds.filter((tagId) => allTagIds.includes(tagId)).slice(0, 3);
   const remainingTagIds = allTagIds.filter((tagId) => !visibleTopTagIds.includes(tagId));
@@ -647,10 +646,9 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
   return (
     <>
       <div
-        className={`relative overflow-hidden rounded-2xl bg-card ${!isToday ? 'bg-muted/50' : ''}`}
-        style={{ boxShadow: '0 4px 20px -4px rgba(0,0,0,0.1)' }}
+        className={`relative overflow-hidden rounded-lg border border-input transition-colors focus-within:border-primary ${!isToday ? 'bg-muted/50' : 'bg-card'}`}
       >
-        <div className="p-6">
+        <div className="px-4 pb-2 pt-3">
           <textarea
             ref={textareaRef}
             value={content}
@@ -661,8 +659,9 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
             onCompositionEnd={handleCompositionEnd}
             placeholder="今、思い出したことを書く…"
             disabled={disabled || isSubmitting}
-            className="input-flow w-full min-h-[120px] text-lg leading-relaxed"
-            rows={4}
+            aria-label="記録する内容"
+            className="input-flow w-full min-h-[64px] text-base leading-relaxed"
+            rows={2}
           />
 
           {visiblePreviews.length > 0 && (
@@ -692,8 +691,8 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-            <div className="flex items-center gap-2">
+          <div className="mt-1 flex items-center justify-between">
+            <div className="-ml-2.5 flex items-center">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -707,9 +706,10 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
                 type="button"
                 disabled={selectedImages.length >= maxImages || isSubmitting}
                 onClick={() => fileInputRef.current?.click()}
-                className={`rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selectedImages.length >= maxImages ? 'opacity-50' : ''}`}
+                aria-label="写真を追加"
+                className={`flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedImages.length >= maxImages ? 'opacity-50' : ''}`}
               >
-                <ImagePlus className="h-4 w-4" />
+                <ImagePlus className="h-5 w-5" />
               </button>
 
               <input
@@ -725,9 +725,10 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
                 type="button"
                 disabled={selectedImages.length >= maxImages || isSubmitting}
                 onClick={() => cameraInputRef.current?.click()}
-                className={`rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selectedImages.length >= maxImages ? 'opacity-50' : ''}`}
+                aria-label="カメラで撮影"
+                className={`flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedImages.length >= maxImages ? 'opacity-50' : ''}`}
               >
-                <Camera className="h-4 w-4" />
+                <Camera className="h-5 w-5" />
               </button>
 
           {selectedImages.length > 0 && (
@@ -742,15 +743,15 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
               )}
               <Button
-                size="sm"
                 variant={quickCapture ? 'ghost' : 'default'}
+                className={quickCapture ? '' : 'px-6 font-bold'}
                 onClick={handleOpenReview}
                 disabled={!canContinue}
               >
-                {quickCapture ? '分類・タグ' : <><ArrowRight className="mr-1 h-4 w-4" />次へ</>}
+                {quickCapture ? '分類・タグ' : '次へ'}
               </Button>
               {quickCapture && (
-                <Button size="sm" onClick={() => void handleSubmitWithMode('toSelectedDate')} disabled={!canContinue}>
+                <Button className="font-bold" onClick={() => void handleSubmitWithMode('toSelectedDate')} disabled={!canContinue}>
                   <Send className="mr-1 h-4 w-4" />保存
                 </Button>
               )}
@@ -799,14 +800,10 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
                       appearance="card"
                       size="card"
                       selected={isSelected}
-                      className={`aspect-square min-w-0 flex-col focus-visible:ring-0 focus-visible:ring-offset-0 ${
-                        isSelected
-                          ? `${config.bgColor} ${config.color} ${config.borderColor} shadow-sm`
-                          : 'border-border bg-card text-foreground hover:border-foreground/20 hover:bg-muted/20'
-                      } ${animatingCategory === cat ? 'animate-selection-pop' : ''}`}
+                      className={`aspect-square min-w-0 flex-col ${isSelected ? `${config.bgColor} ${config.color} ${config.borderColor}` : 'text-foreground'} ${animatingCategory === cat ? 'animate-selection-pop' : ''}`}
                     >
-                      <Icon className="h-5 w-5 shrink-0 sm:h-5.5 sm:w-5.5 md:h-7 md:w-7" />
-                      <span className="break-keep text-[9px] font-semibold leading-tight tracking-tight sm:text-[10px] md:text-xs">
+                      <Icon className={`h-5 w-5 shrink-0 md:h-7 md:w-7 ${config.color}`} />
+                      <span className="break-keep text-[11px] leading-tight md:text-xs">
                         {config.label}
                       </span>
                     </SelectableControl>
@@ -864,7 +861,7 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
               )}
 
               {category === 'task' && (
-                <section className="animate-fade-up space-y-3 rounded-2xl border border-orange-200 bg-orange-50/80 p-4 dark:border-orange-900/40 dark:bg-orange-950/20" style={{ animationDelay: '80ms' }}>
+                <section className="animate-fade-up space-y-3 rounded-lg border border-border bg-muted/40 p-4" style={{ animationDelay: '80ms' }}>
                 <h3 className="text-sm font-medium text-foreground">タスク設定</h3>
                 <PrioritySelector
                   value={priority}
@@ -894,7 +891,7 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
                 </div>
 
                 {/* 期限設定 */}
-                <div className="space-y-2 border-t border-orange-200 pt-3 dark:border-orange-900/40">
+                <div className="space-y-2 border-t border-border pt-3">
                   <h4 className="text-xs font-medium text-muted-foreground">期限（任意）</h4>
                   <div className="flex items-center gap-2">
                     <Checkbox
@@ -947,7 +944,7 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
               )}
 
               {category === 'schedule' && (
-                <section className="animate-fade-up space-y-3 rounded-2xl border border-cyan-200 bg-cyan-50/80 p-4 dark:border-cyan-900/40 dark:bg-cyan-950/20" style={{ animationDelay: '80ms' }}>
+                <section className="animate-fade-up space-y-3 rounded-lg border border-border bg-muted/40 p-4" style={{ animationDelay: '80ms' }}>
                 <h3 className="text-sm font-medium text-foreground">予定の詳細</h3>
 
                 <div className="flex items-center gap-2">
@@ -1080,7 +1077,7 @@ export function FlowInput({ onSubmit, disabled, selectedDate, isToday }: FlowInp
                   handleSubmitWithMode('toSelectedDate');
                 }}
                 disabled={!canSave}
-                className={`flex-1 active:scale-[0.98] ${currentConfig.buttonColor} disabled:opacity-50`}
+                className="flex-1 font-bold disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <Loader2 className="mr-1 h-4 w-4 animate-spin md:h-5 md:w-5" />

@@ -1,22 +1,20 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { CheckSquare, Plus, SlidersHorizontal, X, Clock, AlertTriangle } from 'lucide-react';
+import { Clock, AlertTriangle } from 'lucide-react';
 import { useEntries, Block, BlockUpdatePayload } from '@/hooks/useEntries';
-import { Button } from '@/components/ui/button';
 import { TaskCheckbox } from '@/components/ui/task-checkbox';
 import { formatTimeWithDayBoundary, formatDisplayDateJST, parseTimestamp } from '@/lib/dateUtils';
 import { useDayBoundary } from '@/contexts/DayBoundaryContext';
-import { BlockTag, TAGS, TAG_CONFIG } from '@/lib/categoryUtils';
-import { useCustomTags, TAG_COLORS } from '@/hooks/useCustomTags';
+import { BlockTag } from '@/lib/categoryUtils';
+import { FilterField, SegmentedFilter, StockEmpty, StockFilterRow, StockHeader, TagText, stockImageGridClass, stockMetaClass, stockRowClass } from './StockLayout';
+import { useCustomTags } from '@/hooks/useCustomTags';
 import { TagFilterDropdown } from './TagFilterDropdown';
 import { PriorityFilterDropdown } from './PriorityFilterDropdown';
 import { BlockEditModal } from '@/components/flow/BlockEditModal';
 import { QuickAddModal } from './QuickAddModal';
-import { PriorityIndicator } from '@/components/flow/PrioritySelector';
 import { PRIORITY_CONFIG, TaskPriority } from '@/lib/taskPriority';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useTargetBlockHighlight } from '@/hooks/useTargetBlockHighlight';
-import { getIconComponent } from '@/lib/iconUtils';
 import { BlockListSkeleton } from '@/components/common/BlockListSkeleton';
 
 type TaskFilter = 'all' | 'incomplete';
@@ -118,14 +116,6 @@ export function TasksView({ targetBlockId, onBlockScrolled, onSearchCleared }: T
     setTagFilter(value || 'all');
   };
 
-  const activeTagLabel = useMemo(() => {
-    if (tagFilter === 'all') return null;
-    if (TAGS.includes(tagFilter as BlockTag)) {
-      return TAG_CONFIG[tagFilter as BlockTag].label;
-    }
-    return customTags.find((tag) => tag.id === tagFilter)?.name ?? null;
-  }, [customTags, tagFilter]);
-
   const hasActiveFilters = filter !== 'all' || tagFilter !== 'all' || priorityFilter !== 'all';
 
   // 編集保存ハンドラー
@@ -165,38 +155,6 @@ export function TasksView({ targetBlockId, onBlockScrolled, onSearchCleared }: T
     setEditingBlock(null);
   };
 
-  // Helper to get tag display for a block
-  const getTagDisplay = (tag: string | null) => {
-    if (!tag) return null;
-    
-    // Check base tags
-    if (TAGS.includes(tag as BlockTag)) {
-      const config = TAG_CONFIG[tag as BlockTag];
-      const Icon = config.icon;
-      return (
-        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${config.bgColor} ${config.color}`}>
-          <Icon className="h-3 w-3" />
-        </span>
-      );
-    }
-    
-    // Check custom tags
-    const customTag = customTags.find(t => t.id === tag);
-    if (customTag) {
-      const colorConfig = TAG_COLORS[customTag.color as keyof typeof TAG_COLORS];
-      const IconComponent = getIconComponent(customTag.icon);
-      if (IconComponent) {
-        return (
-          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${colorConfig?.bg || ''} ${colorConfig?.text || ''}`}>
-            <IconComponent className="h-3 w-3" />
-          </span>
-        );
-      }
-    }
-    
-    return null;
-  };
-
   const { incompleteCount, completedCount } = useMemo(() => {
     return blocks.reduce(
       (counts, block) => {
@@ -213,164 +171,61 @@ export function TasksView({ targetBlockId, onBlockScrolled, onSearchCleared }: T
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="p-4 sm:p-5 rounded-xl bg-card border border-border">
-        {/* Title Row */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-orange-500/10 text-orange-500">
-            <CheckSquare className="h-5 w-5 sm:h-6 sm:w-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-xl sm:text-2xl font-semibold text-foreground">タスク</h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              未完了 {incompleteCount}件 / 完了 {completedCount}件
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => setShowAddModal(true)}
-            className="bg-orange-500 hover:bg-orange-600 text-white gap-1"
-          >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">追加</span>
-          </Button>
-        </div>
-        
-        {/* Filters */}
-        <div className="mt-4 rounded-2xl border border-border/70 bg-muted/20 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            フィルタ
-          </div>
+    <div>
+      <StockHeader
+        title="タスク"
+        summary={`未完了 ${incompleteCount}件 / 完了 ${completedCount}件`}
+        onAdd={() => setShowAddModal(true)}
+      />
 
-          <div className="mt-3 flex flex-col gap-3">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <span className="w-10 text-xs font-medium text-muted-foreground">状態</span>
-                <div className="inline-flex rounded-full border border-border bg-background p-1">
-                  <button
-                    type="button"
-                    onClick={() => setFilter('all')}
-                    className={cn(
-                      'rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                      filter === 'all'
-                        ? 'bg-orange-500 text-white shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    すべて
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilter('incomplete')}
-                    className={cn(
-                      'rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                      filter === 'incomplete'
-                        ? 'bg-orange-500 text-white shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    未完了
-                  </button>
-                </div>
-              </div>
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilter('all');
-                    setTagFilter('all');
-                    setPriorityFilter('all');
-                  }}
-                  className="inline-flex items-center gap-1 self-start text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  フィルタをクリア
-                </button>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2">
-                <span className="w-10 text-xs font-medium text-muted-foreground">タグ</span>
-                <TagFilterDropdown
-                  value={tagFilter === 'all' ? null : tagFilter}
-                  onChange={handleTagChange}
-                  customTags={customTags}
-                  className="h-9 rounded-full px-3"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-10 text-xs font-medium text-muted-foreground">優先</span>
-                <PriorityFilterDropdown
-                  value={priorityFilter}
-                  onChange={setPriorityFilter}
-                />
-              </div>
-            </div>
-
-            {hasActiveFilters && (
-              <div className="flex flex-wrap gap-2">
-                {filter === 'incomplete' && (
-                  <span className="inline-flex items-center rounded-full bg-orange-500/10 px-3 py-1 text-xs font-medium text-orange-600">
-                    状態: 未完了
-                  </span>
-                )}
-                {activeTagLabel && (
-                  <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground">
-                    タグ: {activeTagLabel}
-                  </span>
-                )}
-                {priorityFilter !== 'all' && (
-                  <span className={cn(
-                    'inline-flex items-center rounded-full px-3 py-1 text-xs font-medium',
-                    PRIORITY_CONFIG[priorityFilter].bgColor,
-                    PRIORITY_CONFIG[priorityFilter].color
-                  )}>
-                    優先: {PRIORITY_CONFIG[priorityFilter].label}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      <StockFilterRow
+        onClear={hasActiveFilters ? () => {
+          setFilter('all');
+          setTagFilter('all');
+          setPriorityFilter('all');
+        } : undefined}
+      >
+        <FilterField label="状態">
+          <SegmentedFilter
+            value={filter}
+            onChange={setFilter}
+            options={[{ value: 'all', label: 'すべて' }, { value: 'incomplete', label: '未完了' }]}
+          />
+        </FilterField>
+        <FilterField label="タグ">
+          <TagFilterDropdown
+            value={tagFilter === 'all' ? null : tagFilter}
+            onChange={handleTagChange}
+            customTags={customTags}
+            className="h-9 rounded-lg px-3"
+          />
+        </FilterField>
+        <FilterField label="優先">
+          <PriorityFilterDropdown value={priorityFilter} onChange={setPriorityFilter} />
+        </FilterField>
+      </StockFilterRow>
 
       {/* Task List */}
       {filteredBlocks.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-orange-500/10 mb-4">
-            <CheckSquare className="w-8 h-8 text-orange-500" />
-          </div>
-          <p className="text-muted-foreground">
-            {filter === 'incomplete' || tagFilter !== 'all' || priorityFilter !== 'all'
-              ? '該当するタスクはありません'
-              : 'タスクがありません'}
-          </p>
-          <p className="text-sm text-muted-foreground/70 mt-1">
-            Flowでタスクを追加すると、ここに表示されます
-          </p>
-        </div>
+        <StockEmpty
+          title={hasActiveFilters ? '該当するタスクはありません' : 'タスクがありません'}
+          hint="入力タブでタスクを追加すると、ここに表示されます"
+        />
       ) : (
-        <div className="space-y-3">
+        <div>
           {filteredBlocks.map((block) => {
             const hasContent = block.content && block.content.trim().length > 0;
             const hasImages = block.images && block.images.length > 0;
+            const priority = (block.priority || 0) as TaskPriority;
             
             return (
               <div 
                 key={block.id} 
                 id={`block-${block.id}`}
-                className={`p-4 rounded-xl border transition-all cursor-pointer hover:shadow-md ${
-                  block.is_done 
-                    ? 'bg-muted/30 border-border opacity-60' 
-                    : 'bg-card border-border'
-                }`}
+                className={cn(stockRowClass, 'cursor-pointer transition-colors hover:bg-muted/40', block.is_done && 'opacity-60')}
                 onClick={() => setEditingBlock(block)}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2.5">
                   {/* Checkbox */}
                   <div className="mt-0.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                     <TaskCheckbox
@@ -379,23 +234,17 @@ export function TasksView({ targetBlockId, onBlockScrolled, onSearchCleared }: T
                     />
                   </div>
                   
-                  <div className="flex-1">
-                    <div className="flex items-start gap-2">
-                      {/* Priority Indicator */}
-                      <PriorityIndicator priority={block.priority || 0} className="mt-1 flex-shrink-0" />
-                      <div className="flex-1">
-                        {hasContent && (
-                          <p className={`text-foreground leading-relaxed whitespace-pre-wrap break-anywhere ${
-                            block.is_done ? 'line-through text-muted-foreground' : ''
-                          }`}>
-                            {block.content}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    {hasContent && (
+                      <p className={`text-foreground leading-relaxed whitespace-pre-wrap break-anywhere ${
+                        block.is_done ? 'line-through text-muted-foreground' : ''
+                      }`}>
+                        {block.content}
+                      </p>
+                    )}
                     
                     {hasImages && (
-                      <div className={`grid gap-2 ${hasContent ? 'mt-3' : ''} ${block.images!.length === 1 ? 'grid-cols-1 max-w-xs' : block.images!.length === 2 ? 'grid-cols-2 max-w-sm' : 'grid-cols-3 max-w-md'}`}>
+                      <div className={stockImageGridClass(block.images!.length, !!hasContent)}>
                         {block.images!.map((url, i) => (
                           <img
                             key={i}
@@ -409,44 +258,38 @@ export function TasksView({ targetBlockId, onBlockScrolled, onSearchCleared }: T
                       </div>
                     )}
                     
-                    <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground flex-wrap">
-                      {getTagDisplay(block.tag)}
-                      <span>{formatDisplayDateJST(block.occurred_at, dayBoundaryHour)}</span>
-                      <span>•</span>
-                      <span>{formatTimeWithDayBoundary(block.occurred_at, dayBoundaryHour)}</span>
-                      {/* Deadline display */}
-                      {block.due_at && (
-                        <>
-                          <span>•</span>
-                          {(() => {
-                            const isOverdue = !block.is_done && new Date(block.due_at) < new Date();
-                            const dueDate = new Date(block.due_at);
-                            const dueMonth = dueDate.getMonth() + 1;
-                            const dueDay = dueDate.getDate();
-                            const dueLabel = block.due_all_day 
-                              ? `${dueMonth}/${dueDay} 終日`
-                              : `${dueMonth}/${dueDay} ${String(dueDate.getHours()).padStart(2,'0')}:${String(dueDate.getMinutes()).padStart(2,'0')}`;
-                            return (
-                              <span className={cn(
-                                "inline-flex items-center gap-0.5",
-                                isOverdue ? "text-destructive font-medium" : "text-muted-foreground"
-                              )}>
-                                {isOverdue && <AlertTriangle className="h-3 w-3" />}
-                                <Clock className="h-3 w-3" />
-                                期限: {dueLabel}
-                                {isOverdue && ' (期限切れ)'}
-                              </span>
-                            );
-                          })()}
-                        </>
+                    <div className={stockMetaClass}>
+                      {priority > 0 && (
+                        <span className="font-bold text-foreground">優先度 {PRIORITY_CONFIG[priority]?.label}</span>
                       )}
-                      {block.is_done && block.done_at && (
-                        <>
-                          <span>•</span>
-                          <span className="text-green-600 dark:text-green-400">
-                            ✓ {formatDisplayDateJST(block.done_at, dayBoundaryHour)} {formatTimeWithDayBoundary(block.done_at, dayBoundaryHour)} 完了
+                      {/* Deadline display */}
+                      {block.due_at && (() => {
+                        const isOverdue = !block.is_done && new Date(block.due_at) < new Date();
+                        const dueDate = new Date(block.due_at);
+                        const dueMonth = dueDate.getMonth() + 1;
+                        const dueDay = dueDate.getDate();
+                        const dueLabel = block.due_all_day 
+                          ? `${dueMonth}/${dueDay} 終日`
+                          : `${dueMonth}/${dueDay} ${String(dueDate.getHours()).padStart(2,'0')}:${String(dueDate.getMinutes()).padStart(2,'0')}`;
+                        return (
+                          <span className={cn(
+                            "inline-flex items-center gap-1 tabular-nums",
+                            isOverdue && "font-bold text-destructive"
+                          )}>
+                            {isOverdue ? <AlertTriangle className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                            期限 {dueLabel}
+                            {isOverdue && '（期限切れ）'}
                           </span>
-                        </>
+                        );
+                      })()}
+                      <TagText tag={block.tag} customTags={customTags} />
+                      <span className="tabular-nums">
+                        {formatDisplayDateJST(block.occurred_at, dayBoundaryHour)} {formatTimeWithDayBoundary(block.occurred_at, dayBoundaryHour)}
+                      </span>
+                      {block.is_done && block.done_at && (
+                        <span className="tabular-nums">
+                          完了 {formatDisplayDateJST(block.done_at, dayBoundaryHour)} {formatTimeWithDayBoundary(block.done_at, dayBoundaryHour)}
+                        </span>
                       )}
                     </div>
                   </div>

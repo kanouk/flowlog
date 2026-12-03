@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { BlockTag, TAGS, TAG_CONFIG } from '@/lib/categoryUtils';
-import { CustomTag, TAG_COLORS, CreateCustomTagInput } from '@/hooks/useCustomTags';
+import { CustomTag, CreateCustomTagInput } from '@/hooks/useCustomTags';
 import { TagEditModal } from '@/components/settings/TagEditModal';
-import { cn } from '@/lib/utils';
 import { SelectableControl } from '@/components/ui/selectable-control';
 import { getIconComponent } from '@/lib/iconUtils';
 
@@ -77,12 +76,7 @@ export function TagChipSelector({
             appearance="pill"
             size="pill"
             selected={value === null}
-            className={cn(
-              'min-h-9 text-[10px] font-medium sm:text-[11px]',
-              value === null
-                ? 'border-foreground bg-foreground text-background'
-                : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground'
-            )}
+            className="min-h-9 text-xs"
           >
             未選択
           </SelectableControl>
@@ -100,12 +94,7 @@ export function TagChipSelector({
                 appearance="pill"
                 size="pill"
                 selected={isSelected}
-                className={cn(
-                  'min-h-9 text-[10px] font-medium sm:text-[11px]',
-                  isSelected
-                    ? `${config.bgColor} ${config.color} border-current`
-                    : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground'
-                )}
+                className="min-h-9 text-xs"
               >
                 <Icon className="h-4 w-4" />
                 {config.label}
@@ -115,7 +104,6 @@ export function TagChipSelector({
 
           const { tag } = item;
           const IconComponent = getIconComponent(tag.icon);
-          const colorConfig = TAG_COLORS[tag.color];
           const isSelected = value === tag.id;
           return (
             <SelectableControl
@@ -124,14 +112,9 @@ export function TagChipSelector({
               appearance="pill"
               size="pill"
               selected={isSelected}
-              className={cn(
-                'min-h-9 text-[10px] font-medium sm:text-[11px]',
-                isSelected
-                  ? `${colorConfig.bg} ${colorConfig.text} border-current`
-                  : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground'
-              )}
+              className="min-h-9 text-xs"
             >
-              {IconComponent && <IconComponent className={cn('h-4 w-4', isSelected ? colorConfig.text : '')} />}
+              {IconComponent && <IconComponent className="h-4 w-4" />}
               {tag.name}
             </SelectableControl>
           );
@@ -143,7 +126,7 @@ export function TagChipSelector({
             onClick={() => setCreateModalOpen(true)}
             appearance="pill"
             size="pill"
-            className="min-h-9 border-dashed text-[10px] font-medium text-muted-foreground hover:border-primary hover:text-primary sm:text-[11px]"
+            className="min-h-9 border-dashed text-xs hover:border-primary hover:text-primary"
           >
             <Plus className="h-4 w-4" />
             新しいタグ

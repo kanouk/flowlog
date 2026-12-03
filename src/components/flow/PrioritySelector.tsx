@@ -11,11 +11,11 @@ interface PrioritySelectorProps {
 export function PrioritySelector({ value, onChange, disabled }: PrioritySelectorProps) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-sm text-muted-foreground mr-1">優先度:</span>
+      <span className="mr-1 text-sm text-muted-foreground">優先度</span>
       {PRIORITIES.map((priority) => {
         const config = PRIORITY_CONFIG[priority];
         const isSelected = value === priority;
-        
+
         return (
           <SelectableControl
             key={priority}
@@ -24,13 +24,8 @@ export function PrioritySelector({ value, onChange, disabled }: PrioritySelector
             appearance="pill"
             size="pill"
             selected={isSelected}
-            className={`rounded-md px-2 py-1 text-xs font-medium ${
-              isSelected 
-                ? `${config.bgColor} ${config.color} ring-1.5 ring-offset-1 ${config.activeRing}`
-                : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'
-            } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className="min-h-9 rounded-lg px-3 text-xs"
           >
-            <Flag className="h-3 w-3" />
             {config.label}
           </SelectableControl>
         );
@@ -51,6 +46,6 @@ export function PriorityIndicator({ priority, className = '' }: PriorityIndicato
   const config = PRIORITY_CONFIG[priority as TaskPriority] || PRIORITY_CONFIG[0];
   
   return (
-    <Flag className={`h-3.5 w-3.5 ${config.color} ${className}`} />
+    <Flag className={`h-3.5 w-3.5 text-muted-foreground ${className}`} aria-label={`優先度 ${config.label}`} />
   );
 }

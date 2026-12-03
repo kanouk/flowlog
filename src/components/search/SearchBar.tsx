@@ -203,7 +203,7 @@ export function SearchBar({ onNavigateToDate }: SearchBarProps) {
   return (
     <Popover open={isOpen && (!!query.trim() || loading)} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <div className="relative w-48 lg:w-64">
+        <div className="relative w-44 lg:w-48">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             ref={inputRef}

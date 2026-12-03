@@ -4,11 +4,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const selectableControlVariants = cva(
-  "inline-flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       appearance: {
-        card: "rounded-2xl border text-center active:scale-[0.97]",
+        card: "rounded-lg border text-center",
         pill: "rounded-full border",
       },
       size: {
@@ -16,8 +16,8 @@ const selectableControlVariants = cva(
         pill: "gap-1.5 px-3 py-1.5",
       },
       selected: {
-        true: "",
-        false: "",
+        true: "border-primary bg-primary/5 font-bold text-primary",
+        false: "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
       },
     },
     defaultVariants: {

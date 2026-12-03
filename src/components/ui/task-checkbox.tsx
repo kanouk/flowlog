@@ -94,11 +94,11 @@ export function TaskCheckbox({ checked, onToggle, disabled = false, size = 'md' 
     >
       {checked ? (
         <CheckSquare 
-          className={`${iconSize} text-orange-500 transition-colors duration-200`} 
+          className={`${iconSize} text-primary transition-colors duration-200`} 
         />
       ) : (
         <Square 
-          className={`${iconSize} text-muted-foreground hover:text-orange-500 transition-colors duration-200`} 
+          className={`${iconSize} text-muted-foreground hover:text-primary transition-colors duration-200`} 
         />
       )}
       

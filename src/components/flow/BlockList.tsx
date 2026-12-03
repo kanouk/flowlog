@@ -2,7 +2,7 @@ import { timingLabel, type Period } from '@/lib/blockTiming';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { TimeQuestion } from './TimeQuestion';
 import { useState } from 'react';
-import { Trash2, Pencil, FileInput, GripVertical, CalendarClock, ScanText, Loader2, ChevronDown, ChevronUp, Copy, RefreshCw } from 'lucide-react';
+import { Trash2, Pencil, FileInput, GripVertical, ScanText, Loader2, ChevronDown, ChevronUp, Copy, RefreshCw, MoreHorizontal } from 'lucide-react';
 import { Block, BlockUpdatePayload } from '@/hooks/useEntries';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -20,15 +20,15 @@ import {
 import { TaskCheckbox } from '@/components/ui/task-checkbox';
 import { formatTimeJST, formatTimeWithDayBoundary } from '@/lib/dateUtils';
 import { BlockCategory, BlockTag, CATEGORY_CONFIG, TAG_CONFIG, TAGS, formatScheduleRange } from '@/lib/categoryUtils';
-import { useCustomTags, TAG_COLORS } from '@/hooks/useCustomTags';
-import { PriorityIndicator } from './PrioritySelector';
+import { useCustomTags } from '@/hooks/useCustomTags';
+import { PRIORITY_CONFIG, type TaskPriority } from '@/lib/taskPriority';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { BlockEditModal } from './BlockEditModal';
 import { flowlog } from '@/integrations/cloudflare/client';
 import { toast } from 'sonner';
-import { getIconComponent } from '@/lib/iconUtils';
 interface BlockListProps {
   blocks: Block[];
   onDelete?: (blockId: string) => void;
@@ -60,14 +60,14 @@ function highlightText(text: string, query: string | null | undefined): React.Re
   );
 }
 
-// カテゴリバッジコンポーネント（表示専用）
+// カテゴリ表示（選択ボタンと同じ、カテゴリ色のアイコン＋ラベル）
 function CategoryBadge({ category }: { category: BlockCategory }) {
   const config = CATEGORY_CONFIG[category];
   const Icon = config.icon;
 
   return (
-    <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${config.bgColor} ${config.color}`}>
-      <Icon className="h-3 w-3" />
+    <span className="inline-flex items-center gap-1.5">
+      <Icon className={`h-3.5 w-3.5 ${config.color}`} aria-hidden="true" />
       {config.label}
     </span>
   );
@@ -78,44 +78,21 @@ function isBaseTag(value: string | null): value is BlockTag {
   return value !== null && TAGS.includes(value as BlockTag);
 }
 
-// タグバッジコンポーネント（表示専用）- カスタムタグ対応
+// タグ表示（表示専用）- カスタムタグ対応
 function TagBadge({ tag, customTags }: { tag: string | null; customTags: ReturnType<typeof useCustomTags>['customTags'] }) {
   if (!tag) return null;
-
-  // Check if it's a base tag
-  if (isBaseTag(tag)) {
-    const config = TAG_CONFIG[tag];
-    const Icon = config.icon;
-    return (
-      <span className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full ${config.bgColor} ${config.color}`}>
-        <Icon className="h-3 w-3" />
-      </span>
-    );
-  }
-
-  // Check if it's a custom tag
-  const customTag = customTags.find(t => t.id === tag);
-  if (customTag) {
-    const colorConfig = TAG_COLORS[customTag.color];
-    const IconComponent = getIconComponent(customTag.icon);
-    return (
-      <span className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full ${colorConfig.bg} ${colorConfig.text}`}>
-        {IconComponent && <IconComponent className="h-3 w-3" />}
-      </span>
-    );
-  }
-
-  return null;
+  const label = isBaseTag(tag) ? TAG_CONFIG[tag].label : customTags.find(t => t.id === tag)?.name;
+  return label ? <span>#{label}</span> : null;
 }
 
-// ソート可能なブロックアイテム
+// ソート可能なブロックアイテム（並び替えハンドルは行の時刻列に常時表示する）
 function SortableBlockItem({ 
   block, 
   children, 
   editable 
 }: { 
   block: Block; 
-  children: React.ReactNode; 
+  children: (dragHandle: React.ReactNode) => React.ReactNode; 
   editable: boolean;
 }) {
   const isTemporary = block.id.startsWith('temp-');
@@ -130,18 +107,21 @@ function SortableBlockItem({
     opacity: isDragging ? 0.5 : 1,
   };
 
+  const dragHandle = editable && !isTemporary ? (
+    <button
+      {...attributes}
+      {...listeners}
+      type="button"
+      aria-label="並び替え"
+      className="-ml-1.5 flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <GripVertical className="h-4 w-4" />
+    </button>
+  ) : null;
+
   return (
-    <div ref={setNodeRef} style={style} className="relative group">
-      {editable && !isTemporary && (
-        <button 
-          {...attributes} 
-          {...listeners}
-          className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 pr-1 cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity touch-none"
-        >
-          <GripVertical className="h-4 w-4 text-muted-foreground" />
-        </button>
-      )}
-      {children}
+    <div ref={setNodeRef} style={style} className="bg-background">
+      {children(dragHandle)}
     </div>
   );
 }
@@ -247,26 +227,11 @@ export function BlockList({
 
   if (blocks.length === 0) {
     return (
-      <div className="text-center py-12">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-          <svg
-            className="w-8 h-8 text-muted-foreground"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-            />
-          </svg>
-        </div>
+      <div className="border-b border-border py-12 text-center">
         <p className="text-muted-foreground">
           まだ何も書かれていません
         </p>
-        <p className="text-sm text-muted-foreground/70 mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           上の入力欄に、思い浮かんだことを書いてみましょう
         </p>
       </div>
@@ -281,22 +246,64 @@ export function BlockList({
         onDragEnd={handleDragEndInternal}
       >
         <SortableContext items={blocks.map(b => b.id)} strategy={verticalListSortingStrategy}>
-          <div className="space-y-3 pl-6">
-            {blocks.map((block, index) => {
+          <div>
+            {blocks.map((block) => {
               const isTemporary = block.id.startsWith('temp-');
               const hasImages = block.images && block.images.length > 0;
               const hasContent = block.content && block.content.trim().length > 0;
               const isTask = block.category === 'task';
               const isSchedule = block.category === 'schedule';
+              const timeText = timingLabel(block, at => formatTimeWithDayBoundary(at, dayBoundaryHour));
+              const canAskTiming = !!(onTimingAnswer && onExactTime && !isTemporary && block.event_timing);
+              const timeInferred = canAskTiming && block.event_timing!.origin === 'inferred' && !block.timeline_placement;
+              const timeAskable = canAskTiming && !timeInferred && block.event_timing!.kind === 'unknown'
+                && !block.event_timing!.dismissed && !block.timeline_placement && hasTimeAnchors;
+              const priority = (block.priority || 0) as TaskPriority;
+              const timeClass = 'whitespace-nowrap text-[13px] leading-6 text-muted-foreground tabular-nums';
 
               return (
                 <SortableBlockItem key={block.id} block={block} editable={editable}>
+                  {(dragHandle) => (
                   <div
                     id={`block-${block.id}`}
-                    className={`block-card block-card-hover p-4 group animate-block-enter ${isTemporary ? 'opacity-60' : ''}`}
-                    style={{ animationDelay: `${index * 50}ms` }}
+                    className={`border-b border-border py-3.5 ${isTemporary ? 'opacity-60' : ''}`}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-start">
+                      {/* 時刻（左の軸）と並び替えハンドル */}
+                      <div className="flex flex-col items-start">
+                        {canAskTiming ? (
+                          <Popover open={timingBlock === block.id} onOpenChange={open => setTimingBlock(open ? block.id : null)}>
+                            <PopoverTrigger asChild>
+                              <button
+                                type="button"
+                                className={`${timeClass} rounded-sm text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                                aria-label="出来事の時刻を確認"
+                              >
+                                {timeText}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[min(23rem,calc(100vw-2rem))] p-1" align="start">
+                              <TimeQuestion
+                                blockId={block.id}
+                                contentPreview={block.event_timing!.kind !== 'unknown' && block.event_timing!.evidence
+                                  ? `手がかり：${block.event_timing!.evidence}` : block.content || '写真の記録'}
+                                question="いつごろですか？"
+                                onAnswer={async (id, period) => { if (await onTimingAnswer!(id, { period })) setTimingBlock(null); }}
+                                onAnswerExactTime={async (id, time) => { if (await onExactTime!(id, time)) setTimingBlock(null); }}
+                                onDismiss={async id => { if (await onTimingAnswer!(id, { dismiss: true })) setTimingBlock(null); }}
+                                onClose={() => setTimingBlock(null)}
+                                canDismiss={block.event_timing!.origin !== 'human'}
+                                suggestedTime={block.event_timing!.kind === 'exact' ? formatTimeJST(block.event_timing!.at) : undefined}
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        ) : (
+                          <span className={timeClass}>{timeText}</span>
+                        )}
+                        {dragHandle}
+                      </div>
+
+                      <div className="flex min-w-0 items-start gap-2.5">
                       {/* タスクチェックボックス */}
                       {isTask && (
                         <div className="mt-0.5 flex-shrink-0">
@@ -310,10 +317,6 @@ export function BlockList({
                       
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start gap-2">
-                          {/* Priority Indicator for tasks */}
-                          {isTask && (
-                            <PriorityIndicator priority={block.priority || 0} className="mt-1 flex-shrink-0" />
-                          )}
                           <div className="flex-1">
                           {hasContent && (
                               <p 
@@ -329,7 +332,7 @@ export function BlockList({
 
                         {/* 画像表示 */}
                         {hasImages && (
-                          <div className={`grid gap-2 ${hasContent ? 'mt-3' : ''} ${block.images!.length === 1 ? 'grid-cols-1 max-w-xs' : block.images!.length === 2 ? 'grid-cols-2 max-w-sm' : 'grid-cols-3 max-w-md'}`}>
+                          <div className={`grid gap-2 ${hasContent ? 'mt-3' : ''} ${block.images!.length === 1 ? 'grid-cols-1 max-w-[10rem]' : block.images!.length === 2 ? 'grid-cols-2 max-w-xs' : 'grid-cols-3 max-w-sm'}`}>
                             {block.images!.map((url, i) => (
                               <img
                                 key={i}
@@ -426,91 +429,89 @@ export function BlockList({
                           </div>
                         )}
                         
-                        {isSchedule && block.starts_at && (
-                          <div className="flex items-center gap-1.5 text-sm text-cyan-600 dark:text-cyan-400 mt-2">
-                            <CalendarClock className="h-3.5 w-3.5" />
-                            <span>{formatScheduleRange(block.starts_at, block.ends_at, block.is_all_day)}</span>
-                          </div>
-                        )}
-                        
-                        {/* カテゴリバッジ + タグバッジ + タイムスタンプ */}
-                        <div className="flex items-center gap-2 mt-2 flex-wrap">
+                        {/* カテゴリ・予定の時間・タグ・優先度 */}
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                           <CategoryBadge category={block.category} />
+                          {isSchedule && block.starts_at && (
+                            <span className="tabular-nums">{formatScheduleRange(block.starts_at, block.ends_at, block.is_all_day)}</span>
+                          )}
                           <TagBadge tag={block.tag} customTags={customTags} />
-                          {onTimingAnswer && onExactTime && !isTemporary && block.event_timing ? (
-                            <Popover open={timingBlock === block.id} onOpenChange={open => setTimingBlock(open ? block.id : null)}>
-                              <PopoverTrigger asChild>
-                                <button type="button" className="timestamp-badge hover:underline" aria-label="出来事の時刻を確認">
-                                  {timingLabel(block, at => formatTimeWithDayBoundary(at, dayBoundaryHour))}
-                                  {block.event_timing.origin === 'inferred' && !block.timeline_placement ? ' · 本文から' :
-                                    block.event_timing.kind === 'unknown' && !block.event_timing.dismissed && !block.timeline_placement && hasTimeAnchors ? ' · いつごろ？' : ''}
-                                </button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-[min(23rem,calc(100vw-2rem))] p-1" align="start">
-                                <TimeQuestion
-                                  blockId={block.id}
-                                  contentPreview={block.event_timing.kind !== 'unknown' && block.event_timing.evidence
-                                    ? `手がかり：${block.event_timing.evidence}` : block.content || '写真の記録'}
-                                  question="いつごろですか？"
-                                  onAnswer={async (id, period) => { if (await onTimingAnswer(id, { period })) setTimingBlock(null); }}
-                                  onAnswerExactTime={async (id, time) => { if (await onExactTime(id, time)) setTimingBlock(null); }}
-                                  onDismiss={async id => { if (await onTimingAnswer(id, { dismiss: true })) setTimingBlock(null); }}
-                                  onClose={() => setTimingBlock(null)}
-                                  canDismiss={block.event_timing.origin !== 'human'}
-                                  suggestedTime={block.event_timing.kind === 'exact' ? formatTimeJST(block.event_timing.at) : undefined}
-                                />
-                              </PopoverContent>
-                            </Popover>
-                          ) : (
-                            <span className="timestamp-badge">
-                              {timingLabel(block, at => formatTimeWithDayBoundary(at, dayBoundaryHour))}
-                            </span>
+                          {isTask && priority > 0 && (
+                            <span className="font-bold text-foreground">優先度 {PRIORITY_CONFIG[priority]?.label}</span>
+                          )}
+                          {timeInferred && <span>時刻は本文から</span>}
+                          {timeAskable && (
+                            <button
+                              type="button"
+                              onClick={() => setTimingBlock(block.id)}
+                              className="rounded-sm font-bold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              いつごろ？
+                            </button>
                           )}
                         </div>
                       </div>
-                      
-                      {/* Action buttons */}
+                      </div>
+
+                      {/* 操作（常時表示。スマホは「…」にまとめる） */}
                       {!isTemporary && (
-                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {hasContent && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigator.clipboard.writeText(block.content!);
-                                toast.success('コピーしました');
-                              }}
-                              title="本文をコピー"
-                            >
-                              <Copy className="h-4 w-4" />
-                            </Button>
-                          )}
+                        <div className="-mr-2 -mt-2 flex items-center">
                           {editable && onUpdate && (
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                              className="hidden text-muted-foreground hover:text-foreground sm:inline-flex"
+                              aria-label="編集"
                               onClick={() => openEditModal(block)}
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>
                           )}
-                          {showDelete && onDelete && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                              onClick={() => setBlockToDelete(block.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          )}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-11 w-11 text-muted-foreground hover:text-foreground sm:h-10 sm:w-10"
+                                aria-label="このログの操作"
+                              >
+                                <MoreHorizontal className="h-5 w-5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {hasContent && (
+                                <DropdownMenuItem
+                                  onSelect={() => {
+                                    navigator.clipboard.writeText(block.content!);
+                                    toast.success('コピーしました');
+                                  }}
+                                >
+                                  <Copy className="mr-2 h-4 w-4" />
+                                  本文をコピー
+                                </DropdownMenuItem>
+                              )}
+                              {editable && onUpdate && (
+                                <DropdownMenuItem onSelect={() => openEditModal(block)}>
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  編集
+                                </DropdownMenuItem>
+                              )}
+                              {showDelete && onDelete && (
+                                <DropdownMenuItem
+                                  className="text-destructive focus:text-destructive"
+                                  onSelect={() => setBlockToDelete(block.id)}
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" />
+                                  削除
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       )}
                     </div>
                   </div>
+                  )}
                 </SortableBlockItem>
               );
             })}

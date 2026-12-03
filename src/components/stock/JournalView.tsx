@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import { BookOpen, CalendarDays, ArrowLeft, Trophy, Sunrise, Sun, Sunset, Moon, Sparkles, Copy, Check, Camera, FileText } from 'lucide-react';
+import { CalendarDays, ArrowLeft, Trophy, Sunrise, Sun, Sunset, Moon, Sparkles, Copy, Check, Camera, FileText } from 'lucide-react';
 import { useEntries, Entry, Block } from '@/hooks/useEntries';
 import { getTodayKey } from '@/lib/dateUtils';
 import { useDayBoundary } from '@/contexts/DayBoundaryContext';
@@ -231,24 +231,17 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
 
   const formattedDate = format(new Date(selectedDate), 'M月d日（E）', { locale: ja });
 
-  // Score color helper
-  const getScoreStyle = (score: number) => {
-    if (score === 100) return { bg: 'bg-green-100 dark:bg-green-900/40', text: 'text-green-700 dark:text-green-300', label: 'パーフェクト！', glow: true };
-    if (score >= 90) return { bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-700 dark:text-emerald-300', label: '', glow: true };
-    if (score >= 80) return { bg: 'bg-blue-100 dark:bg-blue-900/40', text: 'text-blue-700 dark:text-blue-300', label: '', glow: false };
-    if (score >= 60) return { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-700 dark:text-amber-300', label: '', glow: false };
-    return { bg: 'bg-red-100 dark:bg-red-900/40', text: 'text-red-700 dark:text-red-300', label: '', glow: false };
-  };
+  const getScoreStyle = (score: number) => ({ label: score === 100 ? 'パーフェクト！' : '' });
 
   // Section icon helper
   const getSectionIcon = (title: string) => {
     switch (title) {
-      case '朝': return <Sunrise className="h-5 w-5 text-orange-400" />;
-      case '昼': return <Sun className="h-5 w-5 text-yellow-500" />;
-      case '夕方': return <Sunset className="h-5 w-5 text-orange-500" />;
-      case '夜': return <Moon className="h-5 w-5 text-indigo-400" />;
-      case '思ったこと': return <FileText className="h-5 w-5 text-purple-500" />;
-      case '今日の3行まとめ': return <Sparkles className="h-5 w-5 text-blue-500" />;
+      case '朝': return <Sunrise className="h-4 w-4 text-muted-foreground" />;
+      case '昼': return <Sun className="h-4 w-4 text-muted-foreground" />;
+      case '夕方': return <Sunset className="h-4 w-4 text-muted-foreground" />;
+      case '夜': return <Moon className="h-4 w-4 text-muted-foreground" />;
+      case '思ったこと': return <FileText className="h-4 w-4 text-muted-foreground" />;
+      case '今日の3行まとめ': return <Sparkles className="h-4 w-4 text-muted-foreground" />;
       default: return null;
     }
   };
@@ -291,16 +284,11 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
   const DateHeader = () => {
     const hasScore = entry?.score !== null && entry?.score !== undefined;
     const scoreStyle = hasScore ? getScoreStyle(entry!.score!) : null;
-    const isPerfect = entry?.score === 100;
-    const isHighScore = (entry?.score || 0) >= 90;
 
     return (
-      <div className="flex items-center gap-4 p-5 rounded-xl bg-card border border-border">
-        <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500">
-          <BookOpen className="h-6 w-6" />
-        </div>
+      <div className="flex items-center gap-2 border-b border-foreground pb-2">
         <div className="flex-1 min-w-0">
-          <h2 className="text-xl md:text-2xl font-semibold text-foreground truncate">
+          <h2 className="text-xl font-bold text-foreground truncate">
             {isToday ? '今日の日記' : `${formattedDate}の日記`}
           </h2>
         </div>
@@ -311,9 +299,10 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
             variant="ghost"
             size="icon"
             onClick={handleCopy}
+            aria-label="日記をコピー"
             className="text-muted-foreground hover:text-foreground"
           >
-            {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
           </Button>
         )}
         
@@ -321,28 +310,19 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
         {hasScore && scoreStyle && (
           <Popover>
             <PopoverTrigger asChild>
-              <button 
-                className={cn(
-                  "relative flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold text-sm hover:opacity-80 transition-all cursor-pointer",
-                  scoreStyle.bg,
-                  scoreStyle.text,
-                  isPerfect && "animate-bounce",
-                  isHighScore && scoreStyle.glow && "shadow-lg"
-                )}
+              <button
+                className="flex h-9 items-center gap-1.5 rounded-md border border-input px-2.5 text-sm font-bold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="スコアの内訳を見る"
               >
-                {/* Glow effect for high scores */}
-                {isHighScore && scoreStyle.glow && (
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-green-400/30 via-emerald-300/30 to-green-400/30 blur-sm animate-pulse -z-10" />
-                )}
-                <Trophy className={cn("h-4 w-4", isPerfect && "animate-pulse")} />
+                <Trophy className="h-4 w-4 text-muted-foreground" />
                 <span className="tabular-nums">{displayScore}点</span>
-                {scoreStyle.label && <span className="text-xs font-medium ml-1">{scoreStyle.label}</span>}
+                {scoreStyle.label && <span className="text-xs font-medium">{scoreStyle.label}</span>}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-80 p-4" align="end">
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Trophy className={`h-5 w-5 ${scoreStyle.text}`} />
+                  <Trophy className="h-5 w-5 text-muted-foreground" />
                   <span className="font-semibold">今日のスコア: {entry!.score}点</span>
                 </div>
                 {entry?.score_details && (
@@ -365,36 +345,31 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
         {loading ? (
           <BlockListSkeleton rows={3} />
         ) : !entry?.formatted_content ? (
-          <div className="text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-500/10 mb-4">
-              <BookOpen className="w-8 h-8 text-blue-500" />
-            </div>
+          <div className="border-b border-border py-12 text-center">
             <p className="text-muted-foreground">日記がまだ生成されていません</p>
-            <p className="text-sm text-muted-foreground/70 mt-1">
-              Flowで出来事を記録すると、自動的に日記が生成されます
+            <p className="text-sm text-muted-foreground mt-1">
+              入力タブで出来事を記録すると、自動的に日記が生成されます
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div>
             {sections.map((section, index) => (
               <div 
                 key={index} 
-                className="p-5 rounded-xl bg-card border border-border"
+                className="border-b border-border py-5"
               >
-                <h4 className="text-lg font-medium text-foreground mb-3 flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-muted">
-                    {getSectionIcon(section.title)}
-                  </span>
+                <h4 className="mb-2 flex items-center gap-2 text-[13px] font-bold tracking-wide text-foreground">
+                  {getSectionIcon(section.title)}
                   {section.title}
                 </h4>
-                <div className="prose prose-sm max-w-none text-foreground/90">
+                <div className="max-w-none text-[15px] text-foreground">
                   {section.body.split('\n').map((line, i) => {
                     const processedLine = line.replace(/^[-*]\s*/, '• ');
                     const hasPhotoMarker = PHOTO_MARKER_PATTERN.test(processedLine);
                     PHOTO_MARKER_PATTERN.lastIndex = 0; // Reset regex
                     
                     return (
-                      <p key={i} className="mb-2 last:mb-0 leading-relaxed">
+                      <p key={i} className="mb-2 last:mb-0 leading-loose">
                         {hasPhotoMarker 
                           ? renderContentWithPhotoMarkers(processedLine, blocksById)
                           : processedLine
@@ -418,7 +393,7 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
         {/* Back button */}
         <button 
           onClick={handleBackToDateSelection}
-          className="flex items-center gap-2 text-blue-500 hover:opacity-80 transition-colors"
+          className="flex h-11 items-center gap-2 rounded-md font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="h-4 w-4" />
           <span className="text-sm font-medium">日付を選択</span>
@@ -431,9 +406,9 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
     ) : (
       <div className="space-y-4">
         {/* Date selection header */}
-        <div className="flex items-center gap-2 pb-4 border-b border-border">
-          <CalendarDays className="h-4 w-4 text-blue-500" />
-          <span className="text-sm font-medium">日付を選択してください</span>
+        <div className="flex items-center gap-2 border-b border-foreground pb-2">
+          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+          <span className="text-[13px] font-bold tracking-wide">日付を選択してください</span>
         </div>
         
         {/* Date Selector */}
@@ -453,13 +428,13 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
       <DateHeader />
       
       {/* Two-column layout */}
-      <div className="grid md:grid-cols-[240px_1fr] gap-6 w-full overflow-hidden items-start">
+      <div className="grid md:grid-cols-[240px_1fr] gap-8 w-full overflow-hidden items-start">
         {/* Date List Sidebar */}
-        <aside className="rounded-2xl p-4 h-fit bg-card border border-border max-w-[240px] overflow-hidden self-start">
+        <aside className="h-fit max-w-[240px] overflow-hidden self-start">
           <div className="sticky top-24">
-            <div className="flex items-center gap-2 mb-4 pb-4 border-b border-border">
-              <CalendarDays className="h-4 w-4 text-blue-500" />
-              <span className="text-sm font-medium">日付一覧</span>
+            <div className="mb-4 flex items-center gap-2 border-b border-border pb-2">
+              <CalendarDays className="h-4 w-4 text-muted-foreground" />
+              <span className="text-[13px] font-bold tracking-wide">日付一覧</span>
             </div>
             <DateSelector 
               entries={entries} 

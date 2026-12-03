@@ -28,14 +28,14 @@ export function PriorityFilterDropdown({
       <DropdownMenuTrigger asChild>
         <button
           className={cn(
-            'inline-flex h-9 items-center gap-2 rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            'inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             isFiltering
-              ? `${currentConfig?.bgColor} ${currentConfig?.color} border-current/15`
+              ? 'border-primary bg-primary/5 font-bold text-primary'
               : 'border-border bg-background text-foreground hover:bg-muted',
             className
           )}
         >
-          <Flag className={cn('h-4 w-4', currentConfig?.color)} />
+          <Flag className="h-4 w-4" />
           <span>{value === 'all' ? 'すべて' : currentConfig?.label}</span>
           <ChevronDown className="h-3.5 w-3.5 opacity-50" />
         </button>
@@ -54,7 +54,7 @@ export function PriorityFilterDropdown({
               onClick={() => onChange(priority)}
               className={cn(value === priority && 'bg-muted')}
             >
-              <Flag className={cn('mr-2 h-4 w-4', config.color)} />
+              <Flag className="mr-2 h-4 w-4 text-muted-foreground" />
               {config.label}
             </DropdownMenuItem>
           );
