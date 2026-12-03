@@ -1,6 +1,6 @@
 import { format, addDays, subDays, isToday as isTodayFn, isFuture } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import { ChevronLeft, ChevronRight, CalendarDays, Sun, Camera } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Camera } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { useState } from 'react';
@@ -53,59 +53,26 @@ export function DateNavigation({ selectedDate, onDateChange, datesWithEntries = 
   const formattedDate = format(selectedDateObj, 'M月d日（E）', { locale: ja });
 
   return (
-    <div 
-      className={`
-        w-full flex items-center px-2 py-1.5 rounded-xl transition-all duration-200
-        ${isToday 
-          ? 'bg-gradient-to-r from-primary/5 via-primary/8 to-primary/5' 
-          : 'bg-muted/40'
-        }
-      `}
-    >
-      {/* 前日ボタン */}
-      <button
-        onClick={handlePrevDay}
-        className={`
-          flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0
-          transition-all duration-200 hover:scale-110 active:scale-95
-          ${isToday 
-            ? 'text-primary hover:bg-primary/10' 
-            : 'text-muted-foreground hover:bg-background/80 hover:text-foreground'
-          }
-        `}
-        aria-label="前日"
-      >
+    <div className="flex w-full items-center">
+      <button onClick={handlePrevDay} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:text-muted-foreground/40" aria-label="前日">
         <ChevronLeft className="h-5 w-5" />
       </button>
 
       {/* 中央エリア：日付表示（カレンダー付き） */}
-      <div className="flex-1 flex items-center justify-center min-w-0">
+      <div className="flex min-w-0 flex-1 items-center justify-center">
         <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
           <PopoverTrigger asChild>
-            <button 
-              className={`
-                flex items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg
-                transition-all duration-200 active:scale-[0.98]
-                ${isToday 
-                  ? 'hover:bg-primary/10' 
-                  : 'hover:bg-background/60'
-                }
-              `}
+            <button
+              className="flex h-11 items-baseline gap-2 rounded-lg px-3 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="カレンダー"
             >
               {isToday ? (
                 <>
-                  <Sun className="h-[18px] w-[18px] text-primary flex-shrink-0" />
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-base sm:text-lg font-semibold text-primary">今日</span>
-                    <span className="text-xs sm:text-sm text-muted-foreground">{formattedDate}</span>
-                  </div>
+                  <span className="self-center text-[17px] font-bold text-primary">今日</span>
+                  <span className="self-center text-sm text-muted-foreground">{formattedDate}</span>
                 </>
               ) : (
-                <>
-                  <CalendarDays className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  <span className="text-base sm:text-lg font-semibold text-foreground">{formattedDate}</span>
-                </>
+                <span className="self-center text-[17px] font-bold text-foreground">{formattedDate}</span>
               )}
             </button>
           </PopoverTrigger>
@@ -133,38 +100,19 @@ export function DateNavigation({ selectedDate, onDateChange, datesWithEntries = 
         </Popover>
       </div>
 
-      {/* 次日ボタン */}
-      <button
-        onClick={handleNextDay}
-        disabled={isNextDisabled}
-        className={`
-          flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0
-          transition-all duration-200
-          ${isNextDisabled 
-            ? 'text-muted-foreground/30 cursor-not-allowed' 
-            : isToday
-              ? 'text-primary hover:bg-primary/10 hover:scale-110 active:scale-95'
-              : 'text-muted-foreground hover:bg-background/80 hover:text-foreground hover:scale-110 active:scale-95'
-          }
-        `}
-        aria-label="次日"
-      >
+      <button onClick={handleNextDay} disabled={isNextDisabled} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:text-muted-foreground/40" aria-label="次日">
         <ChevronRight className="h-5 w-5" />
       </button>
 
       {/* 今日に戻るボタン（過去日のみ表示） */}
       {!isToday && (
-        <>
-          <div className="w-px h-5 bg-border mx-1.5 flex-shrink-0" />
-          <button
-            onClick={handleToday}
-            className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-primary hover:bg-primary/10 transition-all duration-200 active:scale-95 flex-shrink-0 whitespace-nowrap"
-          >
-            <Sun className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">今日に戻る</span>
-            <span className="sm:hidden">今日</span>
-          </button>
-        </>
+        <button
+          onClick={handleToday}
+          className="ml-1 flex h-11 flex-shrink-0 items-center whitespace-nowrap rounded-lg px-2 text-sm font-bold text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="hidden sm:inline">今日に戻る</span>
+          <span className="sm:hidden">今日</span>
+        </button>
       )}
     </div>
   );

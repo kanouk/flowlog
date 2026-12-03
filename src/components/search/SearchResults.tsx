@@ -20,16 +20,16 @@ interface SearchResultsProps {
 const getCategoryIcon = (category: string) => {
   switch (category) {
     case 'task':
-      return <CheckCircle2 className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />;
+      return <CheckCircle2 className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400 flex-shrink-0" />;
     case 'memo':
     case 'thought':
-      return <StickyNote className="h-3.5 w-3.5 text-yellow-500 flex-shrink-0" />;
+      return <StickyNote className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400 flex-shrink-0" />;
     case 'schedule':
-      return <Calendar className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />;
+      return <Calendar className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400 flex-shrink-0" />;
     case 'read_later':
-      return <BookmarkCheck className="h-3.5 w-3.5 text-purple-500 flex-shrink-0" />;
+      return <BookmarkCheck className="h-3.5 w-3.5 text-green-600 dark:text-green-400 flex-shrink-0" />;
     default:
-      return <FileText className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />;
+      return <FileText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 flex-shrink-0" />;
   }
 };
 
@@ -211,7 +211,7 @@ export function SearchResults({
                       isSelected ? 'bg-accent' : 'hover:bg-accent'
                     }`}
                   >
-                    <BookOpen className="h-3.5 w-3.5 text-orange-500 flex-shrink-0" />
+                    <BookOpen className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                     <span className="text-xs text-muted-foreground min-w-[32px]">
                       {formatDate(entry.date)}
                     </span>

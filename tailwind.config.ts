@@ -15,8 +15,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'Noto Sans JP', 'sans-serif'],
-        display: ['Outfit', 'sans-serif'],
+        sans: ['Noto Sans JP Variable', 'Noto Sans JP', 'sans-serif'],
+        display: ['Noto Sans JP Variable', 'Noto Sans JP', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -79,8 +79,8 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        "2xl": "1.25rem",
-        "3xl": "1.5rem",
+        "2xl": "0.875rem",
+        "3xl": "1rem",
       },
       boxShadow: {
         "flow": "0 4px 20px -4px hsl(var(--block-shadow) / 0.1)",

@@ -403,7 +403,7 @@ export function FlowView({ selectedDate, onNavigateToDate, onDateChange, datesWi
   };
 
   return (
-    <div className="space-y-6" onTouchStart={handleDateSwipeStart} onTouchEnd={handleDateSwipeEnd}>
+    <div className="space-y-3" onTouchStart={handleDateSwipeStart} onTouchEnd={handleDateSwipeEnd}>
       <DateNavigation
         selectedDate={selectedDate}
         onDateChange={onDateChange}
@@ -420,11 +420,10 @@ export function FlowView({ selectedDate, onNavigateToDate, onDateChange, datesWi
       {showLoadingState ? (
         showInitialSkeleton ? <BlockListSkeleton /> : null
       ) : (
-        <>
-          <div className="flex items-center justify-between pb-3 border-b border-border">
-            <div className="flex items-center gap-2">
-              <div className="w-1 h-5 rounded-full bg-primary/60" />
-              <h3 className="text-base font-medium text-foreground">
+        <div className="pt-5">
+          <div className="flex items-baseline justify-between border-b border-foreground pb-2">
+            <div className="flex items-baseline gap-2">
+              <h3 className="text-[13px] font-bold tracking-wide text-foreground">
                 {isToday ? '今日のログ' : 'この日のログ'}
               </h3>
               <span className="text-xs text-muted-foreground">
@@ -440,7 +439,9 @@ export function FlowView({ selectedDate, onNavigateToDate, onDateChange, datesWi
             )}
           </div>
 
-          <DiaryGenerationState status={generation.status} unavailable={generation.unavailable} onRetry={() => {void generation.request();}} />
+          <div className="border-b border-border py-2 empty:hidden">
+            <DiaryGenerationState status={generation.status} unavailable={generation.unavailable} onRetry={() => {void generation.request();}} />
+          </div>
 
           <BlockList
             blocks={blocks}
@@ -453,7 +454,7 @@ export function FlowView({ selectedDate, onNavigateToDate, onDateChange, datesWi
             highlightQuery={searchQuery}
             dayBoundaryHour={dayBoundaryHour}
           />
-        </>
+        </div>
       )}
     </div>
   );

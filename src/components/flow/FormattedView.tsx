@@ -259,8 +259,8 @@ export function FormattedView({ entry, blocks, onUpdate }: FormattedViewProps) {
                     )}
                     
                     <div className="flex items-center gap-2 mt-2">
-                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${config?.bgColor} ${config?.color}`}>
-                        {Icon && <Icon className="h-3 w-3" />}
+                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        {Icon && <Icon className={`h-3.5 w-3.5 ${config?.color ?? ''}`} aria-hidden="true" />}
                         {config?.label}
                       </span>
                       <span className="timestamp-badge">

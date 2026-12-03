@@ -11,7 +11,7 @@ import {
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
 import { BlockTag, TAGS, TAG_CONFIG } from '@/lib/categoryUtils';
-import { CustomTag, TAG_COLORS, CreateCustomTagInput } from '@/hooks/useCustomTags';
+import { CustomTag, CreateCustomTagInput } from '@/hooks/useCustomTags';
 import { TagEditModal } from '@/components/settings/TagEditModal';
 import { getIconComponent } from '@/lib/iconUtils';
 
@@ -55,21 +55,16 @@ function renderUnifiedTag(item: UnifiedTag, onClick: () => void) {
     const Icon = config.icon;
     return (
       <DropdownMenuItem key={item.id} onClick={onClick} className="gap-2">
-        <span className={`inline-flex items-center ${config.color}`}>
-          <Icon className="h-4 w-4" />
-        </span>
+        <Icon className="h-4 w-4 text-muted-foreground" />
         {config.label}
       </DropdownMenuItem>
     );
   }
 
-  const colorConfig = TAG_COLORS[item.tag.color];
   const IconComponent = getIconComponent(item.tag.icon);
   return (
     <DropdownMenuItem key={item.id} onClick={onClick} className="gap-2">
-      <span className={`inline-flex items-center gap-1.5 ${colorConfig.text}`}>
-        {IconComponent && <IconComponent className="h-4 w-4" />}
-      </span>
+      {IconComponent && <IconComponent className="h-4 w-4 text-muted-foreground" />}
       {item.tag.name}
     </DropdownMenuItem>
   );
@@ -136,7 +131,7 @@ export function TagDropdown({ value, onChange, customTags, onCreateTag, classNam
       const config = TAG_CONFIG[value];
       const Icon = config.icon;
       return (
-        <span className={`inline-flex items-center gap-1 ${config.color}`}>
+        <span className="inline-flex items-center gap-1 text-foreground">
           <Icon className="h-3.5 w-3.5" />
           <span>{config.label}</span>
         </span>
@@ -144,10 +139,9 @@ export function TagDropdown({ value, onChange, customTags, onCreateTag, classNam
     }
     
     if (customTag) {
-      const colorConfig = TAG_COLORS[customTag.color];
       const IconComponent = getIconComponent(customTag.icon);
       return (
-        <span className={`inline-flex items-center gap-1 ${colorConfig.text}`}>
+        <span className="inline-flex items-center gap-1 text-foreground">
           {IconComponent && <IconComponent className="h-3.5 w-3.5" />}
           <span>{customTag.name}</span>
         </span>

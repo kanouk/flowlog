@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { CalendarClock, ChevronDown, ChevronUp, ChevronRight, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
 import { useEntries, Block, BlockUpdatePayload } from '@/hooks/useEntries';
 import { BlockEditModal } from '@/components/flow/BlockEditModal';
-import { Button } from '@/components/ui/button';
-import { CATEGORY_CONFIG } from '@/lib/categoryUtils';
+import { cn } from '@/lib/utils';
+import { FilterField, StockEmpty, StockFilterRow, StockHeader, stockRowClass } from './StockLayout';
 import { TagFilterDropdown } from './TagFilterDropdown';
 import { QuickAddModal } from './QuickAddModal';
 import { useTargetBlockHighlight } from '@/hooks/useTargetBlockHighlight';
@@ -194,8 +194,6 @@ export function ScheduleView({ targetBlockId, onBlockScrolled, onSearchCleared }
     return bTime - aTime;
   });
 
-  const config = CATEGORY_CONFIG['schedule'];
-
   useEffect(() => {
     if (!targetBlockId || loading || blocks.length === 0 || showPast) return;
 
@@ -238,53 +236,27 @@ export function ScheduleView({ targetBlockId, onBlockScrolled, onSearchCleared }
       <div
         key={block.id}
         id={`block-${block.id}`}
-        className={`block-card p-4 cursor-pointer hover:shadow-md transition-all border ${
-          isTodaySchedule
-            ? 'border-cyan-300 bg-cyan-50/60 dark:border-cyan-700 dark:bg-cyan-900/20 shadow-sm'
-            : 'border-border'
-        } ${isPast ? 'opacity-60' : ''}`}
+        className={cn(stockRowClass, 'cursor-pointer transition-colors hover:bg-muted/40', isPast && 'opacity-60')}
       >
         <div className="flex items-start gap-3">
-          <div 
-            className={`p-2 rounded-lg ${isTodaySchedule ? 'bg-cyan-200 dark:bg-cyan-900/50 ring-1 ring-cyan-300 dark:ring-cyan-700' : config.bgColor}`}
-            onClick={() => setEditingBlock(block)}
-          >
-            <CalendarClock className={`h-5 w-5 ${config.color}`} />
-          </div>
-          <div className="flex-1 min-w-0" onClick={() => setEditingBlock(block)}>
-            <div className="flex items-start justify-between gap-3">
-              <div className={`text-sm font-medium ${config.color} min-w-0`}>
+          <div className="min-w-0 flex-1" onClick={() => setEditingBlock(block)}>
+            <div className="flex flex-wrap items-baseline gap-x-3 text-[13px] tabular-nums text-muted-foreground">
+              <span className={isTodaySchedule ? 'font-bold text-primary' : ''}>
                 {formatScheduleRangeWithWeekday(block.starts_at, block.ends_at, block.is_all_day)}
-              </div>
-              {(isTodaySchedule || daysLabel) && (
-                <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-                  {isTodaySchedule && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500 text-white whitespace-nowrap min-w-[4.5rem] text-center">
-                      今日
-                    </span>
-                  )}
-                  {daysLabel && (
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap min-w-[4.5rem] text-center ${
-                        isTodaySchedule
-                          ? 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {daysLabel}
-                    </span>
-                  )}
-                </div>
-              )}
+              </span>
+              {isTodaySchedule && <span className="font-bold text-primary">今日</span>}
+              {daysLabel && <span>{daysLabel}</span>}
             </div>
             {title && (
-              <p className="text-foreground font-medium mt-1">{title}</p>
+              <p className="mt-0.5 font-medium text-foreground break-anywhere">{title}</p>
             )}
           </div>
           {hasDetails && (
             <button
               onClick={(e) => toggleExpand(block.id, e)}
-              className="p-1 rounded hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
+              aria-expanded={isExpanded}
+              aria-label={isExpanded ? '詳細を閉じる' : '詳細を開く'}
+              className="-my-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isExpanded ? (
                 <ChevronDown className="h-4 w-4" />
@@ -297,7 +269,7 @@ export function ScheduleView({ targetBlockId, onBlockScrolled, onSearchCleared }
         {/* 展開時の詳細 */}
         {hasDetails && isExpanded && (
           <div 
-            className="mt-3 pl-12 text-sm text-muted-foreground whitespace-pre-wrap border-l-2 border-cyan-200 dark:border-cyan-800 ml-5"
+            className="mt-2 text-sm text-muted-foreground whitespace-pre-wrap break-anywhere"
             onClick={() => setEditingBlock(block)}
           >
             {details}
@@ -312,50 +284,42 @@ export function ScheduleView({ targetBlockId, onBlockScrolled, onSearchCleared }
   }
 
   return (
-    <div className="space-y-4">
-      {/* Header with Add Button */}
-      <div className="flex items-center justify-between gap-2">
-        <TagFilterDropdown value={filterTag} onChange={setFilterTag} />
-        <Button
-          size="sm"
-          onClick={() => setShowAddModal(true)}
-          className="bg-cyan-500 hover:bg-cyan-600 text-white gap-1"
-        >
-          <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">追加</span>
-        </Button>
-      </div>
+    <div>
+      <StockHeader
+        title="予定"
+        summary={`これから ${futureBlocks.length}件`}
+        onAdd={() => setShowAddModal(true)}
+      />
+
+      <StockFilterRow onClear={filterTag ? () => setFilterTag(null) : undefined}>
+        <FilterField label="タグ">
+          <TagFilterDropdown value={filterTag} onChange={setFilterTag} className="h-9 rounded-lg px-3" />
+        </FilterField>
+      </StockFilterRow>
 
       {/* 未来のスケジュール */}
       {futureBlocks.length === 0 && !showPast ? (
-        <div className="text-center py-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-cyan-100 dark:bg-cyan-900/30 mb-4">
-            <CalendarClock className="h-8 w-8 text-cyan-500" />
-          </div>
-          <p className="text-muted-foreground">予定はありません</p>
-          <p className="text-sm text-muted-foreground/70 mt-1">
-            Flow画面からスケジュールを追加できます
-          </p>
-        </div>
+        <StockEmpty title="予定はありません" hint="入力タブから予定を追加できます" />
       ) : (
-        <div className="space-y-2">
+        <div>
           {futureBlocks.map(block => renderScheduleItem(block))}
         </div>
       )}
 
       {/* 過去のスケジュール表示トグル */}
       {pastBlocks.length > 0 && (
-        <div className="pt-4 border-t border-border">
+        <div className="pt-2">
           <button
             onClick={() => setShowPast(!showPast)}
-            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            aria-expanded={showPast}
+            className="flex h-11 items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {showPast ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             過去のスケジュール ({pastBlocks.length})
           </button>
           
           {showPast && (
-            <div className="mt-3 space-y-2">
+            <div className="border-t border-border">
               {pastBlocks.map(block => renderScheduleItem(block, true))}
             </div>
           )}

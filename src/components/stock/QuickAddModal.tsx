@@ -109,7 +109,6 @@ export function QuickAddModal({ open, onOpenChange, category, onBlockAdded }: Qu
   } = useImageAttachments({ maxImages });
 
   const config = MODAL_CONFIG[category];
-  const categoryConfig = CATEGORY_CONFIG[category];
   const Icon = config.icon;
 
   useEffect(() => {
@@ -250,9 +249,7 @@ export function QuickAddModal({ open, onOpenChange, category, onBlockAdded }: Qu
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className={`p-2 rounded-lg ${categoryConfig.bgColor}`}>
-              <Icon className={`h-5 w-5 ${categoryConfig.color}`} />
-            </div>
+            <Icon className={`h-5 w-5 ${CATEGORY_CONFIG[category].color}`} aria-hidden="true" />
             {config.title}
           </DialogTitle>
         </DialogHeader>
@@ -260,7 +257,7 @@ export function QuickAddModal({ open, onOpenChange, category, onBlockAdded }: Qu
         <div className="space-y-4 pt-2">
           {/* Schedule Input UI */}
           {category === 'schedule' && (
-            <div className="p-4 bg-cyan-50 dark:bg-cyan-900/20 rounded-lg border border-cyan-200 dark:border-cyan-800 space-y-3">
+            <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-4">
               <div className="flex items-center gap-2">
                 <Checkbox 
                   id="quick-all-day"
@@ -498,7 +495,7 @@ export function QuickAddModal({ open, onOpenChange, category, onBlockAdded }: Qu
             <Button 
               onClick={handleSubmit} 
               disabled={isSubmitting}
-              className={categoryConfig.buttonColor}
+              className="font-bold"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
