@@ -203,12 +203,14 @@ export function SearchBar({ onNavigateToDate }: SearchBarProps) {
   return (
     <Popover open={isOpen && (!!query.trim() || loading)} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <div className="relative w-44 lg:w-48">
+        <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             ref={inputRef}
             type="text"
-            placeholder="検索... (Ctrl+K)"
+            placeholder="検索"
+            aria-label="ログを検索"
+            title="検索（Ctrl+K）"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

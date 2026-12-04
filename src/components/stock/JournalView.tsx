@@ -431,7 +431,7 @@ export function JournalView({ entries, selectedDate, onDateSelect, blocks: exter
       <div className="grid md:grid-cols-[240px_1fr] gap-8 w-full overflow-hidden items-start">
         {/* Date List Sidebar */}
         <aside className="h-fit max-w-[240px] overflow-hidden self-start">
-          <div className="sticky top-24">
+          <div className="sticky top-20 md:top-6">
             <div className="mb-4 flex items-center gap-2 border-b border-border pb-2">
               <CalendarDays className="h-4 w-4 text-muted-foreground" />
               <span className="text-[13px] font-bold tracking-wide">日付一覧</span>
