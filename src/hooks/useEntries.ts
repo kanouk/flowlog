@@ -1,3 +1,4 @@
+import { notifyBlocksChanged } from '@/lib/blockEvents';
 import { orderTimeline, type EventTiming, type Period, type TimelinePlacement } from '@/lib/blockTiming';
 import { useState, useCallback } from 'react';
 import { flowlog, postBlock } from '@/integrations/cloudflare/client';
@@ -382,6 +383,7 @@ export function useEntries() {
       const today = getTodayKey(dayBoundaryHour);
       const navigateToDate = mode === 'toNow' && selectedDate !== today ? today : null;
       
+      notifyBlocksChanged();
       return { block: data as unknown as Block, navigateToDate, confirm };
     } catch (error) {
       console.error('Error adding block:', error);
@@ -484,6 +486,7 @@ export function useEntries() {
         await cleanupEmptyEntry(oldEntryId);
       }
       
+      notifyBlocksChanged();
       return data as unknown as Block;
     } catch (error: unknown) {
       console.error('Error updating block:', error);
@@ -556,6 +559,7 @@ export function useEntries() {
       await cleanupEmptyEntry(entryId);
     }
     
+    notifyBlocksChanged();
     return true;
   }, [cleanupEmptyEntry]);
 
