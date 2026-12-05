@@ -115,11 +115,21 @@ export function orderTimeline<T extends TimedBlock>(blocks: readonly T[], strict
   return { blocks: result, conflict: false };
 }
 
-export function timingLabel(block: TimedBlock, format: (at: string) => string): string {
+/**
+ * True while a log still carries the time it was posted and nothing better is known.
+ * A log added to a past day gets a made-up occurred_at, so it does not count.
+ */
+export function showsPostedTime(block: TimedBlock): boolean {
+  const time = block.event_timing;
+  if (time?.kind !== 'unknown' || time.dismissed || block.timeline_placement || !block.created_at) return false;
+  return Math.abs(Date.parse(block.created_at) - Date.parse(block.occurred_at)) <= 5 * 60000;
+}
+
+export function timingLabel(block: TimedBlock, format: (at: string) => string, postedTime = false): string {
   const time = block.event_timing;
   if (block.timeline_placement && time?.origin !== 'human') return '順番のみ';
   if (!time) return block.source === 'vault-diary-materials' && !block.time_confirmed_at ? '時刻未確認' : format(block.occurred_at);
-  if (time.kind === 'unknown') return '時刻未確認';
+  if (time.kind === 'unknown') return postedTime && showsPostedTime(block) ? format(block.occurred_at) : '時刻未確認';
   if (time.kind === 'period') return periods[time.period].label;
   return format(time.at) + (time.kind === 'approx' ? 'ごろ' : '');
 }

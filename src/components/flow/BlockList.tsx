@@ -1,4 +1,4 @@
-import { timingLabel, type Period } from '@/lib/blockTiming';
+import { showsPostedTime, timingLabel, type Period } from '@/lib/blockTiming';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { TimeQuestion } from './TimeQuestion';
 import { useState } from 'react';
@@ -253,11 +253,11 @@ export function BlockList({
               const hasContent = block.content && block.content.trim().length > 0;
               const isTask = block.category === 'task';
               const isSchedule = block.category === 'schedule';
-              const timeText = timingLabel(block, at => formatTimeWithDayBoundary(at, dayBoundaryHour));
+              const timeText = timingLabel(block, at => formatTimeWithDayBoundary(at, dayBoundaryHour), true);
               const canAskTiming = !!(onTimingAnswer && onExactTime && !isTemporary && block.event_timing);
               const timeInferred = canAskTiming && block.event_timing!.origin === 'inferred' && !block.timeline_placement;
               const timeAskable = canAskTiming && !timeInferred && block.event_timing!.kind === 'unknown'
-                && !block.event_timing!.dismissed && !block.timeline_placement && hasTimeAnchors;
+                && !block.event_timing!.dismissed && !block.timeline_placement && hasTimeAnchors && !showsPostedTime(block);
               const priority = (block.priority || 0) as TaskPriority;
               const timeClass = 'whitespace-nowrap text-[13px] leading-6 text-muted-foreground tabular-nums';
 
@@ -293,7 +293,8 @@ export function BlockList({
                                 onDismiss={async id => { if (await onTimingAnswer!(id, { dismiss: true })) setTimingBlock(null); }}
                                 onClose={() => setTimingBlock(null)}
                                 canDismiss={block.event_timing!.origin !== 'human'}
-                                suggestedTime={block.event_timing!.kind === 'exact' ? formatTimeJST(block.event_timing!.at) : undefined}
+                                suggestedTime={block.event_timing!.kind === 'exact' ? formatTimeJST(block.event_timing!.at)
+                                  : showsPostedTime(block) ? formatTimeJST(block.occurred_at) : undefined}
                               />
                             </PopoverContent>
                           </Popover>

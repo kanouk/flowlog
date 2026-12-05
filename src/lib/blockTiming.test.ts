@@ -32,6 +32,17 @@ describe('block timing', () => {
       .toMatchObject({ kind: 'exact', at: '2026-11-06T16:00:00.000Z' });
   });
 
+  it('starts a log without a time clue at the time it was posted, in the list only', () => {
+    const posted = '2026-11-06T06:20:00.000Z';
+    const unknown = { kind: 'unknown', origin: 'system' } as const;
+    const log = { id: 'p', occurred_at: posted, created_at: '2026-11-06T06:20:02.000Z', event_timing: unknown };
+    expect(timingLabel(log, at => at, true)).toBe(posted);
+    expect(timingLabel(log, at => at)).toBe('時刻未確認');
+    // Added later to a past day: occurred_at is a placeholder, not a posting time.
+    expect(timingLabel({ ...log, created_at: '2026-11-08T01:00:00.000Z' }, at => at, true)).toBe('時刻未確認');
+    expect(timingLabel({ ...log, event_timing: { kind: 'unknown', origin: 'human', dismissed: true } }, at => at, true)).toBe('時刻未確認');
+  });
+
   it('uses manual placement independently of time and rejects a reversed pair of fixed clocks', () => {
     const block = (id: string, hour: string): TimedBlock => {
       const at = date + 'T' + hour + ':00:00+09:00';
